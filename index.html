@@ -1,217 +1,716 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070a12" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="SW Marathon" />
-    <meta name="description" content="A growing chronological Star Wars marathon checklist with movies, shows, animated series, games, shorts, fan films, source notes, and bonus material." />
-    <title>Star Wars Chronological Marathon Tracker</title>
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css" />
-  </head>
-  <body>
-    <div class="stars" aria-hidden="true"></div>
-    <header class="hero">
-      <div class="hero__eyebrow">A LONG TIME AGO, IN A VIEWING ORDER FAR, FAR AWAY...</div>
-      <div class="hero__grid">
-        <div>
-          <p class="kicker">The complete chronological watch-through</p>
-          <h1>Star Wars<br /><span>Marathon Tracker</span></h1>
-          <p class="intro">A growing collection of films, series, episodes, shorts, game movies, Skywalker Stories entries, and fan videos — with source notes and uncertain placements clearly flagged — in one coherent checklist.</p>
-        </div>
-        <div class="progress-panel" aria-live="polite">
-          <div class="progress-orbit">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Marathon progress">
-              <circle class="orbit-track" cx="60" cy="60" r="51"></circle>
-              <circle class="orbit-value" id="progress-ring" cx="60" cy="60" r="51"></circle>
-            </svg>
-            <div class="progress-number"><strong id="progress-percent">0%</strong><span>complete</span></div>
-          </div>
-          <div class="progress-copy">
-            <strong><span id="completed-count">0</span> of <span id="total-count">0</span></strong>
-            <span>entries completed</span>
-          </div>
-        </div>
-      </div>
-      <div class="download-row">
-        <a class="button button--gold" href="/downloads/Star_Wars_Chronological_Marathon_Tracker.pdf" download>Download PDF</a>
-        <a class="button" href="/downloads/Star_Wars_Chronological_Marathon_Tracker.xlsx" download>Download Excel</a>
-        <a class="button button--quiet" id="sheet-link" href="#" target="_blank" rel="noreferrer">Make a Google Sheet copy</a>
-        <a class="button button--quiet" href="#contribute">Suggest a change</a>
-        <a class="button button--quiet" href="#support">Support the project</a>
-      </div>
-      <p class="update-note">Marathon last updated <time id="last-updated">October 18, 2026</time>. <span id="intake-summary">1,117 entries · 591 source screenshots · 393 newly added creator-channel stories.</span> The Google Sheet button creates your own editable copy.</p>
-      <p class="save-note"><span class="save-dot"></span> Your progress is saved automatically in this browser.</p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Wars — Chronological Marathon Tracker</title>
+  <meta name="description" content="A beginner-friendly chronological Star Wars viewing list. Open the site and immediately watch the next story." />
+  <meta name="theme-color" content="#07090f" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f5c542' stroke-width='3'/%3E%3Cpath d='M32 14l4.8 11.2L49 26.4l-9.2 8 2.8 12L32 40l-10.6 6.4 2.8-12-9.2-8 12.2-1.2z' fill='%23f5c542'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%2307090f'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%23f5c542' stroke-width='8'/%3E%3Cpath d='M90 38l13.5 31.5L138 73l-26 22.5 8 34L90 112l-30 17.5 8-34L42 73l34.5-3.5z' fill='%23f5c542'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06080f;
+      --surface: rgba(16, 20, 32, 0.88);
+      --surface-solid: #101420;
+      --border: rgba(245, 197, 66, 0.18);
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --gold: #f5c542;
+      --gold-soft: #fde68a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+    body {
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 64%, rgba(255,244,214,0.65) 50%, transparent 100%),
+        radial-gradient(1px 1px at 46% 24%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 67% 42%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 84% 16%, rgba(255,235,175,0.8) 50%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 91% 78%, rgba(255,255,255,0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 7% 85%, rgba(255,255,255,0.5) 50%, transparent 100%),
+        radial-gradient(circle at 50% -10%, rgba(245, 197, 66, 0.12), transparent 52%),
+        radial-gradient(circle at 85% 95%, rgba(56, 189, 248, 0.06), transparent 45%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .gold-glow {
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.28), 0 18px 40px -16px rgba(245, 197, 66, 0.22);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+    }
+    .card:hover {
+      border-color: rgba(245, 197, 66, 0.42);
+    }
+    .card.is-watched {
+      opacity: 0.68;
+      background: rgba(11, 14, 23, 0.72);
+    }
+    .card.is-watched .entry-title {
+      text-decoration: line-through;
+      color: #cbd5e1;
+    }
+    .card.is-optional {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.34);
+    }
+    .card.is-optional:hover {
+      border-color: rgba(245, 197, 66, 0.55);
+    }
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid rgba(245, 197, 66, 0.5);
+      background: rgba(6, 8, 15, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .check-btn:hover {
+      border-color: var(--gold);
+      transform: scale(1.06);
+    }
+    .check-btn[aria-checked="true"] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #090b10;
+    }
+    .era-pill {
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .era-pill.active {
+      background: var(--gold);
+      color: #090b10;
+      border-color: var(--gold);
+    }
+    .toggle-pill {
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .toggle-pill[aria-pressed="true"] {
+      background: rgba(245, 197, 66, 0.16);
+      border-color: rgba(245, 197, 66, 0.65);
+      color: var(--gold-soft);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-20">
+    <!-- Header -->
+    <header class="text-center mb-7">
+      <p class="text-[11px] font-semibold tracking-[0.26em] uppercase text-amber-300/90 mb-2">
+        A long time ago, in a viewing order far, far away&hellip;
+      </p>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+        Star Wars <span class="text-[#f5c542]">Marathon</span>
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
+        One curated chronological list designed so a beginner can watch from the very beginning and always know &ldquo;How did we get here?&rdquo;
+      </p>
     </header>
 
-    <main>
-      <section class="controls" aria-label="Tracker controls">
-        <label class="search">
-          <span>Search</span>
-          <input id="search" type="search" placeholder="Title, episode, date, notes..." autocomplete="off" />
-        </label>
-        <label>
-          <span>Continuity</span>
-          <select id="continuity-filter"><option value="">All continuities</option></select>
-        </label>
-        <label>
-          <span>Format</span>
-          <select id="format-filter"><option value="">All formats</option></select>
-        </label>
-        <label>
-          <span>Collection</span>
-          <select id="collection-filter">
-            <option value="">Everything</option>
-            <option value="main">Official &amp; core tracker</option>
-            <option value="fan">Fan-made entries</option>
-            <option value="skywalker">Skywalker Stories</option>
-            <option value="screenshots">Screenshot video archive</option>
-            <option value="creator channels">Creator-channel additions</option>
-            <option value="bonus">Bonus material</option>
-          </select>
-        </label>
-        <label class="toggle"><input id="hide-completed" type="checkbox" /><span class="toggle-ui"></span><span>Hide completed</span></label>
-      </section>
-
-      <section class="exclude-panel" aria-labelledby="exclude-title">
-        <div class="exclude-panel__heading">
-          <div>
-            <p class="section-kicker">Customize your marathon</p>
-            <h2 id="exclude-title">Exclude from my watch-through</h2>
+    <!-- Up Next Hero Card -->
+    <section id="up-next-section" aria-label="Up Next" class="gold-glow rounded-2xl bg-[#0e1320]/95 p-5 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#f5c542] text-slate-950">
+              Up Next
+            </span>
+            <span id="next-meta" class="text-xs font-medium text-amber-200/90"></span>
           </div>
-          <button class="text-button" id="clear-exclusions" type="button">Clear exclusions</button>
+          <h2 id="next-title" class="text-xl sm:text-2xl font-bold text-white leading-snug"></h2>
+          <p id="next-connection" class="mt-2 text-sm text-slate-300 leading-relaxed"></p>
         </div>
-        <p>Excluded entries disappear and no longer count toward your total or completion percentage. Search and the filters above only change what you are viewing.</p>
-        <div class="exclude-options" id="exclude-options"></div>
-      </section>
-
-      <nav class="era-nav" id="era-nav" aria-label="Jump to era"></nav>
-      <div class="results-line">
-        <span id="results-count"></span>
-        <div class="results-actions">
-          <button class="text-button" id="expand-all" type="button">Expand all</button>
-          <button class="text-button" id="collapse-all" type="button">Collapse all</button>
-          <button class="text-button" id="reset-progress" type="button">Reset progress</button>
-        </div>
-      </div>
-      <div id="tracker" class="tracker" aria-live="polite"></div>
-      <div id="empty-state" class="empty-state" hidden>
-        <p>No transmissions found.</p>
-        <button class="button" id="clear-filters" type="button">Clear filters</button>
+        <div id="next-actions" class="flex sm:flex-col gap-2.5 shrink-0 sm:min-w-[168px]"></div>
       </div>
 
-      <section class="support" id="support" aria-labelledby="support-title">
-        <div class="support__intro">
-          <p class="section-kicker">Three transparent ways to help</p>
-          <h2 id="support-title">Support a child, the tracker, or a creator</h2>
-          <p>Toy purchases, personal tips, and creator-support links are kept completely separate, so you always know where your support is going.</p>
+      <!-- Core Progress Bar -->
+      <div class="mt-5 pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span id="progress-label" class="font-semibold text-slate-200">0 of 81 core steps watched</span>
+          <span id="progress-pct" class="font-bold text-[#f5c542]">0%</span>
         </div>
-        <div class="support__grid">
-          <article class="support-card support-card--charity">
-            <p class="support-card__eyebrow">Toy donation</p>
-            <h3>Choose your side for Elf Louise</h3>
-            <p>Will your gift bring balance through the Light Side—or answer the call of the Dark Side? Order from either Star Wars toy list and the tracker owner will receive the item and donate it to Elf Louise.</p>
-            <div class="support-side-picker" aria-label="Choose a Star Wars toy wishlist">
-              <a class="support-side support-side--light" href="https://www.amazon.com/hz/wishlist/ls/2CRECMF9U059X?ref_=wl_share" target="_blank" rel="noreferrer">
-                <span class="support-side__label">Choose the</span>
-                <strong>Light Side</strong>
-                <small>Heroes, Jedi &amp; Rebels</small>
-              </a>
-              <a class="support-side support-side--dark" href="https://www.amazon.com/hz/wishlist/ls/2512W9N0DWH50?ref_=wl_share" target="_blank" rel="noreferrer">
-                <span class="support-side__label">Choose the</span>
-                <strong>Dark Side</strong>
-                <small>Sith, villains &amp; the Empire</small>
-              </a>
-            </div>
-            <div class="support-card__actions">
-              <a class="button" href="https://elflouise.org/donate-2/" target="_blank" rel="noreferrer">Elf Louise instructions</a>
-              <a class="text-link" href="https://elflouise.org/toy-drop-locations/" target="_blank" rel="noreferrer">See official toy drop locations ↗</a>
-            </div>
-            <p class="gift-name-note"><strong>Want your name included?</strong> At Amazon checkout, mark the item as a gift and add your name to the gift message. The tracker owner will pass that name along with the donation when possible. Elf Louise may not be able to send individual acknowledgements.</p>
-            <p class="transparency-note"><strong>Transparency:</strong> These Light Side and Dark Side lists are curated by the tracker owner; they are not official Elf Louise Amazon lists. Items ship to the tracker owner first and are then delivered to Elf Louise using the organization’s official instructions. This site does not collect or route charity funds.</p>
-          </article>
-          <article class="support-card support-card--personal">
-            <p class="support-card__eyebrow">Personal tip</p>
-            <h3>Help keep the marathon tracker updated</h3>
-            <p>Personal tips can help cover research tools, hosting, and the time required to maintain this very large archive.</p>
-            <div class="support-card__actions support-card__actions--payments">
-              <a class="button" href="https://cash.app/$mrasamia?qr=1" target="_blank" rel="noreferrer">Cash App</a>
-              <a class="button" href="https://venmo.com/code?user_id=1777879499145216096&amp;created=1792262948.149641" target="_blank" rel="noreferrer">Venmo</a>
-            </div>
-            <p class="transparency-note"><strong>Transparency:</strong> These links send personal tips directly to the tracker owner. They are not charitable donations or tax-deductible, and no fixed percentage is automatically distributed to creators or Elf Louise.</p>
-            <div class="creator-support-section">
-              <p class="support-card__eyebrow">Creator support</p>
-              <h3>Support the creators</h3>
-              <p>Choose a creator to open their direct support page, organization page, or YouTube channel. More creators will be added as their support links are found.</p>
-              <div class="creator-support-control">
-                <label for="creator-support-select">Creator</label>
-                <select id="creator-support-select">
-                  <option value="">Choose a creator…</option>
-                  <option value="https://www.paypal.me/DanielDiacon">Holocron Archives — PayPal</option>
-                  <option value="https://www.youtube.com/@Kro.nl2000/posts">Kro — YouTube community</option>
-                  <option value="https://www.paypal.me/blainehenry688">Blaine Henry (@blainehenry593) — PayPal</option>
-                  <option value="https://www.youtube.com/@StormTrooperVlogs">StormTrooperVlogs — YouTube</option>
-                  <option value="https://www.youtube.com/@StarWars">Official Star Wars — YouTube</option>
-                  <option value="https://www.youtube.com/@glp">Gamer’s Little Playground — YouTube</option>
-                  <option value="https://www.youtube.com/@Lacry">Lacry — YouTube</option>
-                  <option value="https://www.youtube.com/@DioNyxion">DioNyxion — YouTube</option>
-                  <option value="https://www.tka.net/support/make-a-gift">The King’s Academy — Make a Gift</option>
-                  <option value="https://aidirectingacademy.com/">RaVeN — creator website</option>
-                  <option value="https://www.patreon.com/c/SkywalkerStories">Skywalker Stories — Patreon</option>
-                </select>
-                <a class="button creator-support-link" id="creator-support-link" href="#" target="_blank" rel="noreferrer" aria-disabled="true">Open support page</a>
-              </div>
-              <p class="transparency-note"><strong>Transparency:</strong> Creator links go directly to third-party pages. The tracker does not process, divide, or receive creator support. When no direct contribution page was available, the creator’s YouTube channel or website is listed instead.</p>
-            </div>
-          </article>
+        <div class="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-[#fde68a] transition-all duration-300" style="width: 0%;"></div>
         </div>
-      </section>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>Progress saves automatically in this browser.</span>
+          <span id="extras-progress-label"></span>
+        </div>
+      </div>
+    </section>
 
-      <section class="contribute" id="contribute" aria-labelledby="contribute-title">
-        <div class="contribute__intro">
-          <p class="section-kicker">Help improve the archive</p>
-          <h2 id="contribute-title">Spot something we should change or add?</h2>
-          <p>Text the tracker directly with a correction or a new discovery. No Vercel or GitHub account is required.</p>
+    <!-- Controls Bar -->
+    <section aria-label="List controls" class="mb-5 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Filter by title, character, or era…"
+            aria-label="Filter viewing list"
+            class="w-full rounded-xl bg-[#0e1320]/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#f5c542]"
+          />
         </div>
-        <div class="contribute__options">
-          <a class="contribute-card" href="sms:+12108900635?&amp;body=Star%20Wars%20tracker%20edit%20suggestion%3A%0A%0ATitle%20or%20entry%3A%0ARequested%20change%3A%0ASource%20link%3A">
-            <span class="contribute-card__icon" aria-hidden="true">✦</span>
-            <span>
-              <strong>Text an edit</strong>
-              <small>Correct a title, date, placement, link, episode number, or description.</small>
-            </span>
-            <span class="contribute-card__arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="contribute-card" href="sms:+12108900635?&amp;body=Star%20Wars%20tracker%20addition%3A%0A%0ATitle%3A%0AWatch%20link%3A%0AWhere%20it%20belongs%3A%0AWhy%20it%20should%20be%20included%3A">
-            <span class="contribute-card__icon" aria-hidden="true">＋</span>
-            <span>
-              <strong>Text an addition</strong>
-              <small>Share a missing movie, episode, game, fan film, video, or other discovery.</small>
-            </span>
-            <span class="contribute-card__arrow" aria-hidden="true">→</span>
-          </a>
+        <div class="flex gap-2">
+          <button id="guide-btn" type="button" class="rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-200 whitespace-nowrap transition">
+            How we got here
+          </button>
+          <button id="reset-btn" type="button" class="rounded-xl border border-slate-700/80 bg-[#0e1320]/90 hover:border-red-400/60 hover:text-red-300 px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-300 whitespace-nowrap transition">
+            Reset
+          </button>
         </div>
-        <p class="contribute__note">Texts go to 210-890-0635. Standard message and data rates may apply. Do not include sensitive personal information.</p>
-      </section>
-    </main>
+      </div>
 
-    <footer>
-      <p>Built for a galaxy-spanning rewatch. Canon, Legends, games, fan films, and bonus insanity are labeled so you always know what you’re watching.</p>
-      <p>Progress is stored only on this device and browser.</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggle-hide-watched" type="button" aria-pressed="false" class="toggle-pill rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+          Hide watched
+        </button>
+        <button id="toggle-fanfilms" type="button" aria-pressed="true" class="toggle-pill rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+          Optional Fan Films (2)
+        </button>
+        <button id="toggle-kids" type="button" aria-pressed="true" class="toggle-pill rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+          Young Jedi Adventures (2)
+        </button>
+        <button id="toggle-visions" type="button" aria-pressed="true" class="toggle-pill rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+          Visions &bull; Alt Continuity (28)
+        </button>
+        <button id="toggle-parodies" type="button" aria-pressed="true" class="toggle-pill rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300">
+          Parodies (12)
+        </button>
+      </div>
+
+      <!-- Era Jump Pills -->
+      <nav id="era-pills" aria-label="Filter by era" class="flex flex-wrap gap-1.5 pb-1"></nav>
+    </section>
+
+    <nav aria-label="Quick links" class="mb-4 text-sm"><a href="#parodies" id="parodies-link" class="text-amber-200 underline">Jump to Parodies</a></nav>
+    <!-- Status Summary -->
+    <div id="list-summary" class="text-xs text-slate-400 mb-3 px-1"></div>
+
+    <!-- Main Curated Viewing List -->
+    <main id="viewing-list" class="space-y-8"></main>
+
+    <!-- Footer -->
+    <footer class="mt-14 pt-6 border-t border-slate-800/80 text-center text-xs text-slate-400 space-y-1.5">
+      <p>Built on the 81-step Marathon Tracker. Duplicates, trailers, title-search placeholders, and unplaced screenshot entries have been removed.</p>
+      <p>Optional additions are clearly labeled so you always know what belongs to the core story vs. alternate continuity, fan films, or parody.</p>
     </footer>
-    <script src="/app.js" defer></script>
-  </body>
-</html>
+  </div>
 
+  <!-- "How we got here" Guide Modal -->
+  <div id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-[#0e1320] border border-amber-400/30 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <div>
+          <h2 id="guide-modal-title" class="text-lg font-bold text-white">How we got here</h2>
+          <p class="text-xs text-amber-200/80">Quick spoiler-aware connections between major eras. Click a step number to jump straight there.</p>
+        </div>
+        <button id="guide-close" type="button" aria-label="Close guide" class="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          &#x2715;
+        </button>
+      </div>
+      <div id="guide-body" class="p-5 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Reset Progress Confirmation Modal -->
+  <div id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0e1320] border border-slate-700 p-5 shadow-2xl">
+      <h2 id="reset-modal-title" class="text-lg font-bold text-white">Reset watched progress?</h2>
+      <p class="mt-2 text-sm text-slate-300">This clears all checked items saved in this browser. You cannot undo this action.</p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="reset-cancel" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 transition">Cancel</button>
+        <button id="reset-confirm" type="button" class="rounded-xl bg-red-600 hover:bg-red-500 px-4 py-2 text-sm font-semibold text-white transition">Reset all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden rounded-full bg-[#101420] border border-amber-400/50 px-4 py-2 text-xs font-medium text-amber-200 shadow-xl"></div>
+
+  <script>
+    const MARATHON_DATA = {"core":[{"id":"core-1","kind":"core","step":1,"title":"The Calling","originalTitle":"Dawn of the Jedi: The Calling","service":"YouTube","connection":"Why Tython? The Tho Yor bring people who sense the Force to the same planet. They come from many worlds.","period":"36,453 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"14:23","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=KO3K_uFA7xI","releaseDate":"May 26, 2026"},{"id":"core-2","kind":"core","step":2,"title":"The First Je’daii","originalTitle":"Dawn of the Jedi: The First Je'daii","service":"YouTube","connection":"The newcomers become the Je’daii. They build temples on Tython and name the two sides of the Force after its moons, Ashla and Bogan.","period":"36,453 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"29:16","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=NFsJTio3Y-M","releaseDate":"June 3, 2026"},{"id":"core-3","kind":"core","step":3,"title":"The Rakata and the Star Forge","originalTitle":"Rakata: The Dominion Age and The Star Forge","service":"YouTube","connection":"Elsewhere, the Rakata power machines with the Force. Remember their ship factory. Revan will find it thousands of years later.","period":"Before the Republic","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"32:30","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=h0sioXdBXQo","releaseDate":"February 25, 2026"},{"id":"core-4","kind":"core","step":4,"title":"Fall of the Rakata Empire","originalTitle":"Fall of the Rakata Empire","service":"YouTube","connection":"The Rakata reach Tython. Plague, rebellion and loss of their Force abilities break their empire. Some of their technology survives.","period":"About 25,200 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"33:29","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=WHt_w9Oy1N8","releaseDate":"March 26, 2026"},{"id":"core-5","kind":"core","step":5,"title":"Rise of the Republic","originalTitle":"Star Wars Legends: Rise of the Republic","service":"YouTube","connection":"On Tython, the Force Wars give rise to the light-side Jedi tradition. Separately, worlds unite to form a galactic government.","period":"About 25,053 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"37:15","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=DNzkmKbC7U4","releaseDate":"May 16, 2026"},{"id":"core-6","kind":"core","step":6,"title":"The Hundred-Year Darkness","originalTitle":"The Hundred-Year Darkness","service":"YouTube","connection":"About 18,000 years pass. The Jedi are now an established order. A dispute over forbidden experiments turns into a civil war.","period":"About 7,000 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"02:54","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=FZuf2MMxRrk","releaseDate":"June 28, 2025"},{"id":"core-7","kind":"core","step":7,"title":"Dark Origins of the Sith","originalTitle":"Dark Origins of the Sith","service":"YouTube","connection":"The defeated Dark Jedi go into exile. They conquer the Sith people on Korriban and take the title Dark Lords of the Sith.","period":"About 6,900 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"04:56","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=B77HjyAZPhA","releaseDate":"June 24, 2025"},{"id":"core-8","kind":"core","step":8,"title":"Rise of the Sith Empire on Ziost","originalTitle":"AI Star Wars Rise of the Sith Empire on Ziost","service":"YouTube","connection":"The exiles build a lasting state. The word Sith now describes both a people and a tradition that outsiders can join.","period":"The first Sith Empire","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"06:34","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=zIL6xSyxurA","releaseDate":"July 2, 2025"},{"id":"core-9","kind":"core","step":9,"title":"How Tenebrae Got His Power","originalTitle":"Star Wars Anime: How Tenebrae Got His Power","service":"YouTube","connection":"Tenebrae becomes Lord Vitiate. Remember his birth name. You’ll meet this same person much later as Valkorion.","period":"Around 5,000 BBY","storyType":"Fan retelling","continuity":"Fan-made / non-canon","runtime":"05:13","era":"Old Republic","format":"Animated fan film","where":"YouTube — Kro","url":"https://www.youtube.com/watch?v=-66MJVeeafU","releaseDate":"Displayed as “8mo ago” on October 18, 2026"},{"id":"core-10","kind":"core","step":10,"title":"The Great Hyperspace War","originalTitle":"The Great Hyperspace War","service":"YouTube","connection":"The Sith attack the Republic and lose. Vitiate drains Nathema to extend his life and leads survivors into hiding. Play from 40:33 to the end.","period":"About 5,000 BBY","storyType":"Legends","continuity":"Legends","runtime":"40:33 to end","era":"Old Republic","format":"Story recap","where":"YouTube — Swtorista","url":"https://www.youtube.com/watch?v=u2PcTK-UFq0&t=2433s","releaseDate":"2021-05-07"},{"id":"core-11","kind":"core","step":11,"title":"The Exar Kun War","originalTitle":"The Exar Kun War","service":"YouTube","connection":"A thousand years later, a fallen Jedi named Exar Kun starts his own Sith war. Vitiate stays hidden. Watch 30:58–35:43 only.","period":"About 3,996 BBY","storyType":"Legends","continuity":"Legends","runtime":"30:58–35:43","era":"Old Republic","format":"Story recap","where":"YouTube — Swtorista","url":"https://www.youtube.com/watch?v=u2PcTK-UFq0&t=1858s","releaseDate":"2021-05-07"},{"id":"core-12","kind":"core","step":12,"title":"The End of the Mandalorian Wars","originalTitle":"Star Wars Anime: The End Of The Mandalorian Wars","service":"YouTube","connection":"Malak was once a Jedi named Alek. He and his close friend Revan defy the Jedi Council to protect the Republic from the Mandalorians.","period":"3,960 BBY","storyType":"Fan retelling","continuity":"Fan-made / non-canon","runtime":"07:37","era":"Old Republic","format":"Animated fan film","where":"YouTube — Kro","url":"https://www.youtube.com/watch?v=mXB5tcSJJ_w","releaseDate":"Displayed as “8mo ago” on October 18, 2026"},{"id":"core-13","kind":"core","step":13,"title":"Revan and Malak face Vitiate","originalTitle":"Revan and Malak Face Emperor Vitiate and Fall to the Dark Side","service":"YouTube","connection":"After winning at Malachor V, the Jedi chase the retreating Mandalorians into deep space. They find Vitiate, who turns them to the dark side.","period":"After Malachor V","storyType":"Fan retelling","continuity":"Fan-made / non-canon","runtime":"06:37","era":"Old Republic","format":"Fan film","where":"YouTube — Lost Holocrons","url":"https://www.youtube.com/watch?v=1_2kmyejXzs","releaseDate":"Displayed as “7mo ago” on October 18, 2026"},{"id":"core-14","kind":"core","step":14,"title":"The Jedi Civil War","originalTitle":"The Jedi Civil War","service":"YouTube","connection":"Malak returns as Darth Revan’s apprentice. The Rakata’s Star Forge gives them a fleet. Now Malak wants to command it himself.","period":"3,959–3,956 BBY","storyType":"Legends","continuity":"Legends","runtime":"Full record","era":"Old Republic","format":"Story recap","where":"YouTube — GameBanshee","url":"https://www.youtube.com/watch?v=RG1C8eUoqps","releaseDate":"2010-06-11"},{"id":"core-15","kind":"core","step":15,"title":"Darth Nihilus, Lord of Hunger","originalTitle":"Darth Nihilus | Lord of Hunger | AI Cinematic Animation","service":"YouTube","connection":"Nihilus survived the battle at Malachor V. He now feeds on life through the Force. One of Revan’s former generals, the Jedi Exile, faces him.","period":"About 3,951 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"25:11","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=hcnHAxT0FO4","releaseDate":"November 10, 2025"},{"id":"core-16","kind":"core","step":16,"title":"Revan Reborn","originalTitle":"Revan Reborn | After Malak’s Defeat | Star Wars AI Fan Film (4K Reimagined)","service":"YouTube","connection":"Back to Revan. After defeating Malak, he went looking for Vitiate, who held him prisoner for 300 years. This film changes how he escapes.","period":"About 300 years pass","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"18:06","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=aUugYss-utw","releaseDate":"November 2, 2025"},{"id":"core-17","kind":"core","step":17,"title":"The Old Republic – The Story So Far","originalTitle":"The Old Republic – The Story So Far","service":"YouTube","connection":"Vitiate’s hidden empire returns. He also rules Zakuul as Valkorion. This seven-minute recap explains how he survives losing a body.","period":"About 3,600 BBY","storyType":"Legends","continuity":"Legends","runtime":"About 7 min","era":"Old Republic","format":"Story recap","where":"YouTube — SWTOR","url":"https://www.youtube.com/watch?v=PlvIpD49V8k","releaseDate":"2021-11-04"},{"id":"core-18","kind":"core","step":18,"title":"Echoes of Oblivion","originalTitle":"Echoes of Oblivion","service":"YouTube","connection":"The Outlander fought off Valkorion’s attempt to take over their body. A trace of him now threatens former Jedi leader Satele Shan.","period":"After the Eternal Throne","storyType":"Legends","continuity":"Legends","runtime":"Cutscenes","era":"Old Republic","format":"Game cutscenes","where":"YouTube — Dkgray","url":"https://www.youtube.com/watch?v=BH-_lHFf9pI","releaseDate":"2020-12-10"},{"id":"core-19","kind":"core","step":19,"title":"Darth Ruin – Rise of the New Sith Wars","originalTitle":"Star Wars Legends – Darth Ruin: Rise of the New Sith Wars","service":"YouTube","connection":"About 1,600 years pass. A Jedi named Phanius leaves the Order and gathers scattered Sith as Darth Ruin. He starts a new movement.","period":"About 2,000 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"23:19","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=4mdjCvgwMv4","releaseDate":"November 19, 2025"},{"id":"core-20","kind":"core","step":20,"title":"The New Sith Wars","originalTitle":"Star Wars Legends – The New Sith Wars (AI Cinematic Film)","service":"YouTube","connection":"Ruin’s followers turn on him, but the war outlives him by nearly a millennium. Rival Sith factions keep fighting one another.","period":"2,000–1,000 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"30:13","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=GqBRKJRIqUQ","releaseDate":"December 3, 2025"},{"id":"core-21","kind":"core","step":21,"title":"Darth Bane I – Path of Destruction","originalTitle":"Darth Bane: Path of Destruction | AI Cinematic Reimagined Film Part 1","service":"YouTube","connection":"Near the end of the war, a miner named Dessel becomes Darth Bane. He sees the Sith wasting their strength fighting each other.","period":"About 1,000 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"30:10","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=oCAT3RDw9ok","releaseDate":"December 25, 2025"},{"id":"core-22","kind":"core","step":22,"title":"Darth Bane II – The Rule of Two","originalTitle":"Darth Bane: The Rule of Two | AI Cinematic Reimagined Film Part 2","service":"YouTube","connection":"Bane chooses Zannah as his only apprentice. While the Jedi believe the Sith are gone, one master and one student rebuild in secret.","period":"About 1,000 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"27:55","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=vp3_dImCr7I","releaseDate":"January 10, 2026"},{"id":"core-23","kind":"core","step":23,"title":"Darth Bane III – Dynasty of Evil","originalTitle":"Darth Bane: Dynasty of Evil | AI Cinematic Film Part 3","service":"YouTube","connection":"Zannah puts the new rule to its first real test. How does the line continue once the apprentice is ready to take over?","period":"About 980 BBY","storyType":"Fan retelling","continuity":"Legends-inspired / fan-made","runtime":"13:04","era":"Old Republic","format":"AI cinematic lore film","where":"YouTube — Holocron Archives","url":"https://www.youtube.com/watch?v=nbkskV5d_qM","releaseDate":"January 17, 2026"},{"id":"core-24","kind":"core","step":24,"title":"The Acolyte","originalTitle":"The Acolyte","service":"Disney+","connection":"Switch to screen canon. Centuries later, the Jedi appear secure. A hidden attacker tests what the Order knows and what it will admit.","period":"High Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"High Republic","format":"Series","where":"Disney+","url":"","releaseDate":"June 4–July 16, 2024"},{"id":"core-25","kind":"core","step":25,"title":"Tales of the Jedi – Justice","originalTitle":"Tales of the Jedi: Justice","service":"Disney+","connection":"Young Qui-Gon serves under Dooku. Watch how a senator’s abuse of power changes the way Dooku sees the Republic.","period":"Before Episode I","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"","releaseDate":"October 26, 2022"},{"id":"core-26","kind":"core","step":26,"title":"Tales of the Jedi – Choices","originalTitle":"Tales of the Jedi: Choices","service":"Disney+","connection":"Dooku and Mace Windu respond differently to corruption. Their choices widen the gap between Dooku and the Council.","period":"Before Episode I","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"","releaseDate":"October 26, 2022"},{"id":"core-27","kind":"core","step":27,"title":"How Plagueis recruited Palpatine","originalTitle":"Star Wars Anime: How Plagueis Turned Palpatine to the Darkside.","service":"YouTube","connection":"A brief Legends detour. Plagueis trains the future Darth Sidious. Many generations of masters and apprentices separate them from Bane.","period":"Before Episode I","storyType":"Fan retelling","continuity":"Fan-made / non-canon","runtime":"05:24","era":"Fall of the Jedi","format":"Animated fan film","where":"YouTube — Kro","url":"https://www.youtube.com/watch?v=ivO260QLu4Q","releaseDate":"Displayed as “5mo ago” on October 18, 2026"},{"id":"core-28","kind":"core","step":28,"title":"The Phantom Menace","originalTitle":"Episode I: The Phantom Menace","service":"Disney+","connection":"Back to canon. Palpatine secretly leads the Sith as Darth Sidious. He sends his apprentice Maul after the Jedi protecting Naboo’s queen.","period":"Episode I","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Movie","where":"Disney+","url":"","releaseDate":"May 19, 1999"},{"id":"core-29","kind":"core","step":29,"title":"Tales of the Jedi – The Sith Lord","originalTitle":"Tales of the Jedi: The Sith Lord","service":"Disney+","connection":"Revisit the Naboo crisis through Dooku’s eyes. What does losing his former apprentice Qui-Gon mean for his ties to the Jedi?","period":"During Episode I","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"","releaseDate":"October 26, 2022"},{"id":"core-30","kind":"core","step":30,"title":"Attack of the Clones","originalTitle":"Episode II: Attack of the Clones","service":"Disney+","connection":"Ten years later, Dooku is Sidious’s new apprentice. Dooku leads the Separatists while his master leads the Republic as Chancellor Palpatine.","period":"Episode II","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Movie","where":"Disney+","url":"","releaseDate":"May 16, 2002"},{"id":"core-31","kind":"core","step":31,"title":"The Clone Wars (theatrical film)","originalTitle":"The Clone Wars theatrical movie","service":"Disney+","connection":"The war puts Jedi in command of soldiers. Anakin takes on a student, Ahsoka Tano, whose trust in the Order will matter later.","period":"The Clone Wars","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Movie","where":"Disney+","url":"https://www.disneyplus.com/movies/star-wars-the-clone-wars/AVmv1ulT1nQW?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"August 15, 2008"},{"id":"core-32","kind":"core","step":32,"title":"S2 E12  The Mandalore Plot","originalTitle":"The Clone Wars: The Mandalore Plot","service":"Disney+","connection":"Duchess Satine wants Mandalore to stay neutral. Death Watch wants a return to warrior rule. This is the opening Maul will exploit.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/91d2a7e2-8eb1-411d-941e-4bd8babe4e55?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-33","kind":"core","step":33,"title":"S2 E13  Voyage of Temptation","originalTitle":"The Clone Wars: Voyage of Temptation","service":"Disney+","connection":"Obi-Wan’s history with Satine makes the Republic’s debate over Mandalore personal.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/9d2c4240-5a2e-4f2a-ab88-628a5dc68540?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-34","kind":"core","step":34,"title":"S2 E14  Duchess of Mandalore","originalTitle":"The Clone Wars: Duchess of Mandalore","service":"Disney+","connection":"Pressure for intervention grows. Satine must show who benefits if the Republic sends troops.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/9aedb852-9abb-4c59-95c3-58f1bfb0cef6?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-35","kind":"core","step":35,"title":"S3 E12  Nightsisters","originalTitle":"The Clone Wars: Nightsisters","service":"Disney+","connection":"Asajj Ventress is Dooku’s assassin. Sidious fears the two could overthrow him, so he orders Dooku to kill her.","period":"Dathomir","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/7efbccb3-2bc5-4271-8e20-ab78c9efbccc?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-36","kind":"core","step":36,"title":"S3 E13  Monster","originalTitle":"The Clone Wars: Monster","service":"Disney+","connection":"Ventress seeks revenge with help from the Nightsisters of Dathomir. She picks Savage Opress to pose as Dooku’s new apprentice.","period":"Dathomir","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/60ae22d3-0e23-42ae-9931-30076c8cd519?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-37","kind":"core","step":37,"title":"S3 E14  Witches of the Mist","originalTitle":"The Clone Wars: Witches of the Mist","service":"Disney+","connection":"Caught between rival masters, Savage learns that his own brother may still be alive.","period":"Dathomir","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/43682151-f351-4280-9a86-ca1986ac7a72?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-38","kind":"core","step":38,"title":"S4 E21  Brothers","originalTitle":"The Clone Wars: Brothers","service":"Disney+","connection":"Savage follows Talzin’s lead. The brother he finds is Maul, who survived his defeat on Naboo.","period":"Maul’s return","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/ea059b38-a21c-4ff2-8e64-6c3bda2d6afc?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-39","kind":"core","step":39,"title":"S4 E22  Revenge","originalTitle":"The Clone Wars: Revenge","service":"Disney+","connection":"Talzin helps Maul recover. He wants Obi-Wan to suffer, and revenge gives him a reason to build power of his own.","period":"Maul’s return","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/6a302c32-b9bb-4d73-b69d-7698df40ae54?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-40","kind":"core","step":40,"title":"S5 E1  Revival","originalTitle":"The Clone Wars: Revival","service":"Disney+","connection":"Maul and Savage try to buy an army. When that fails, a group of displaced Mandalorians becomes their next opportunity.","period":"Maul’s return","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/46bf27c0-bc74-404a-98de-56bbe187d941?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-41","kind":"core","step":41,"title":"S5 E14  Eminence","originalTitle":"The Clone Wars: Eminence","service":"Disney+","connection":"Death Watch needs troops, and Maul needs a base. Their alliance brings the crime syndicates into Mandalore’s struggle.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/bce6b831-36ff-4ef7-9c85-7ae8030cdbcb?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-42","kind":"core","step":42,"title":"S5 E15  Shades of Reason","originalTitle":"The Clone Wars: Shades of Reason","service":"Disney+","connection":"A manufactured crisis undermines Satine. Whoever looks capable of restoring order can claim the planet.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/9fce5334-6a7b-4308-9d90-e50e579b5cbb?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-43","kind":"core","step":43,"title":"S5 E16  The Lawless","originalTitle":"The Clone Wars: The Lawless","service":"Disney+","connection":"Bo-Katan, Satine’s sister, breaks with Death Watch when Maul takes over. Obi-Wan comes to help Satine, and Sidious takes notice.","period":"Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/13bc0d23-46f6-4650-952c-57a19aac17bd?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-44","kind":"core","step":44,"title":"S5 E17  Sabotage","originalTitle":"The Clone Wars: Sabotage","service":"Disney+","connection":"A bombing at the Jedi Temple puts Anakin and Ahsoka on an investigation that will test their trust in the Council.","period":"Ahsoka’s trial","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/17176f47-85e5-4687-ae84-a3d7f6984415?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-45","kind":"core","step":45,"title":"S5 E18  The Jedi Who Knew Too Much","originalTitle":"The Clone Wars: The Jedi Who Knew Too Much","service":"Disney+","connection":"A suspect dies in custody. Ahsoka ends up on the other side of the investigation.","period":"Ahsoka’s trial","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/a799d6f3-a50e-4be0-b8f2-8102f11c1bb7?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-46","kind":"core","step":46,"title":"S5 E19  To Catch a Jedi","originalTitle":"The Clone Wars: To Catch a Jedi","service":"Disney+","connection":"Ahsoka looks outside the Order for help. Anakin has to choose how far to go to defend her.","period":"Ahsoka’s trial","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/d504b77e-8c64-44a4-b051-ca5e9300d4a9?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-47","kind":"core","step":47,"title":"S5 E20  The Wrong Jedi","originalTitle":"The Clone Wars: The Wrong Jedi","service":"Disney+","connection":"The Council’s handling of the trial explains why Ahsoka will be on her own and why Anakin’s faith in the Jedi is shaken.","period":"Ahsoka’s trial","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/c09fcde1-1b4d-40da-af52-5d8fa0611a53?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-48","kind":"core","step":48,"title":"S6 E1  The Unknown","originalTitle":"The Clone Wars: The Unknown","service":"Disney+","connection":"Tup, a clone trooper, suddenly kills a Jedi. His fellow clone Fives wants to know what could make a loyal soldier turn on his general.","period":"The clones","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/ec135b2d-d990-4564-99d4-2e3a2ee866bd?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-49","kind":"core","step":49,"title":"S6 E2  Conspiracy","originalTitle":"The Clone Wars: Conspiracy","service":"Disney+","connection":"The investigation moves to Kamino. Fives questions why the people who created the clones want to control the evidence.","period":"The clones","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/d4e8fd92-4d92-494d-8d49-d5b148bdcbb5?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-50","kind":"core","step":50,"title":"S6 E3  Fugitive","originalTitle":"The Clone Wars: Fugitive","service":"Disney+","connection":"Fives finds the same implant in other clones. The question shifts from one soldier’s behavior to the purpose of the whole army.","period":"The clones","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/e3d63b2f-8e40-4064-9fe8-1f32299f17d3?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-51","kind":"core","step":51,"title":"S6 E4  Orders","originalTitle":"The Clone Wars: Orders","service":"Disney+","connection":"Fives tries to warn his captain, Rex, and their Jedi general, Anakin. Remember what Rex hears when you get to Order 66.","period":"The clones","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/46c3decc-a11c-4d2e-a792-069ebe535003?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-52","kind":"core","step":52,"title":"S6 E10  The Lost One","originalTitle":"The Clone Wars: The Lost One","service":"Disney+","connection":"The Jedi trace the army’s origins to Sifo-Dyas and discover who took over the project. By now they depend on that army.","period":"The clones","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/f8d1131b-c197-4e8e-b1a5-9f9ad5e7cb9b?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-53","kind":"core","step":53,"title":"S7 E5  Gone with a Trace","originalTitle":"The Clone Wars: Gone with a Trace","service":"Disney+","connection":"Outside the Temple, Ahsoka meets a mechanic who has little reason to trust the Jedi.","period":"Ahsoka on her own","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/en-gb/video/a1dfba86-2134-41e9-8794-e8040896bef6?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-54","kind":"core","step":54,"title":"S7 E6  Deal No Deal","originalTitle":"The Clone Wars: Deal No Deal","service":"Disney+","connection":"The Martez sisters take a dangerous job. Ahsoka sees how the war pushes ordinary people toward the crime syndicates.","period":"Ahsoka on her own","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/en-gb/video/7ed29bb0-bfff-462c-ae96-f89a4f3f89e2?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-55","kind":"core","step":55,"title":"S7 E7  Dangerous Debt","originalTitle":"The Clone Wars: Dangerous Debt","service":"Disney+","connection":"The sisters explain their distrust of the Jedi. Meanwhile, Mandalorians are watching Ahsoka.","period":"Ahsoka on her own","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/468b341b-4d54-4adf-823f-8934ff05800b?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-56","kind":"core","step":56,"title":"S7 E8  Together Again","originalTitle":"The Clone Wars: Together Again","service":"Disney+","connection":"Bo-Katan once fought to topple her sister Satine. Now she needs Ahsoka’s help to free Mandalore from Maul.","period":"Ahsoka on her own","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/c59f5965-71d6-40e5-8650-ddf076125e0d?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-57","kind":"core","step":57,"title":"S7 E9  Old Friends Not Forgotten","originalTitle":"The Clone Wars: Old Friends Not Forgotten","service":"Disney+","connection":"Maul escaped Sidious’s custody in the comic Son of Dathomir. Ahsoka and Rex pursue him as Anakin and Obi-Wan head to Coruscant.","period":"Siege of Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/0626c961-a67c-4203-bee2-a8166e95b895?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-58","kind":"core","step":58,"title":"S7 E10  The Phantom Apprentice","originalTitle":"The Clone Wars: The Phantom Apprentice","service":"Disney+","connection":"Maul knows part of Sidious’s plan. His warning sets up what is happening to Anakin at the same time.","period":"Siege of Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/24dd0033-1f7d-492e-9114-63a684fa4f78?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-59","kind":"core","step":59,"title":"Revenge of the Sith","originalTitle":"Episode III: Revenge of the Sith","service":"Disney+","connection":"Switch to Coruscant for Anakin’s choices and Palpatine’s orders. The next two episodes show the same crisis from Ahsoka’s side.","period":"Episode III","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Movie","where":"Disney+","url":"","releaseDate":"May 19, 2005"},{"id":"core-60","kind":"core","step":60,"title":"S7 E11  Shattered","originalTitle":"The Clone Wars: Shattered","service":"Disney+","connection":"Back aboard the cruiser, Rex and Ahsoka face the consequences of the order. This is where Fives’s warning pays off.","period":"Siege of Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/cfcd7267-d3d1-4e98-92d6-3129b4c8d686?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-61","kind":"core","step":61,"title":"S7 E12  Victory and Death","originalTitle":"The Clone Wars: Victory and Death","service":"Disney+","connection":"The soldiers Ahsoka once led now stand between her and escape. The ending carries the story into Imperial rule.","period":"Siege of Mandalore","storyType":"Canon","continuity":"Canon","runtime":"","era":"Fall of the Jedi","format":"Episode","where":"Disney+","url":"https://www.disneyplus.com/video/f21bd5ab-d24d-4a4a-b09c-d09d4361148b?cid=DTCI-Synergy-DDN-Site-Acquisition-StarWars-US-StarWars-StarWarsTheCloneWars-EN-BlogArticleEmbed-TCWChronological_StreamOnDisneyPlusCTA-NA","releaseDate":"Series aired October 3, 2008–May 4, 2020"},{"id":"core-62","kind":"core","step":62,"title":"Tales of the Jedi – Resolve","originalTitle":"Tales of the Jedi: Resolve","service":"Disney+","connection":"Ahsoka must decide whether staying hidden is still possible. Bail Organa offers a way to resist the Empire.","period":"Imperial rule","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Episode","where":"Disney+","url":"","releaseDate":"October 26, 2022"},{"id":"core-63","kind":"core","step":63,"title":"The Bad Batch","originalTitle":"The Bad Batch","service":"Disney+","connection":"Rewind to Order 66. Hunter leads a squad of clones with unusual abilities. What happens to them when the Empire starts replacing clones?","period":"Imperial rule","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Series","where":"Disney+","url":"","releaseDate":"May 4, 2021–May 1, 2024"},{"id":"core-64","kind":"core","step":64,"title":"Maul – Shadow Lord","originalTitle":"Maul – Shadow Lord","service":"Disney+","connection":"The Empire has taken power. Maul turns to the underworld to rebuild his influence after losing Mandalore.","period":"Imperial rule","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Series","where":"Disney+","url":"","releaseDate":"April 6–May 4, 2026"},{"id":"core-65","kind":"core","step":65,"title":"Solo – A Star Wars Story","originalTitle":"Solo: A Star Wars Story","service":"Disney+","connection":"Imperial rule and organized crime shape Han’s early life. This is how he meets Chewbacca and gets the Falcon.","period":"Imperial rule","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Movie","where":"Disney+","url":"","releaseDate":"May 25, 2018"},{"id":"core-66","kind":"core","step":66,"title":"Obi-Wan Kenobi","originalTitle":"Obi-Wan Kenobi","service":"Disney+","connection":"Ten years after the purge, a threat to Leia draws Obi-Wan out of exile. Watch what he learns about Vader.","period":"Imperial rule","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Series","where":"Disney+","url":"","releaseDate":"May 27–June 22, 2022"},{"id":"core-67","kind":"core","step":67,"title":"Star Wars Rebels","originalTitle":"Star Wars Rebels","service":"Disney+","connection":"A local resistance crew becomes part of a larger alliance. Remember Ezra, Sabine and Thrawn for Ahsoka. The final epilogue jumps ahead.","period":"Rebellion","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Series","where":"Disney+","url":"","releaseDate":"October 3, 2014–March 5, 2018"},{"id":"core-68","kind":"core","step":68,"title":"Andor","originalTitle":"Andor","service":"Disney+","connection":"This overlaps Rebels. Follow Cassian’s recruitment and Mon Mothma’s political struggle straight into the mission in Rogue One.","period":"Rebellion","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Series","where":"Disney+","url":"","releaseDate":"S1 Sept. 21–Nov. 23, 2022; S2 Apr. 22–May 13, 2025"},{"id":"core-69","kind":"core","step":69,"title":"Rogue One","originalTitle":"Rogue One","service":"Disney+","connection":"The Alliance learns what the Empire is building. Its mission to obtain the plans leads directly into Episode IV.","period":"Rebellion","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Movie","where":"Disney+","url":"","releaseDate":"December 16, 2016"},{"id":"core-70","kind":"core","step":70,"title":"A New Hope","originalTitle":"Episode IV: A New Hope","service":"Disney+","connection":"Leia’s message brings Luke, Obi-Wan and Han into the fight over those plans. The Battle of Yavin anchors the dates in this guide.","period":"Episode IV","storyType":"Canon","continuity":"Canon","runtime":"","era":"Reign of the Empire","format":"Movie","where":"Disney+","url":"","releaseDate":"May 25, 1977"},{"id":"core-71","kind":"core","step":71,"title":"The Empire Strikes Back","originalTitle":"Episode V: The Empire Strikes Back","service":"Disney+","connection":"The Empire hunts the rebels after Yavin. Luke’s training and Vader’s pursuit bring the family story to the surface.","period":"Episode V","storyType":"Canon","continuity":"Canon","runtime":"","era":"Galactic Civil War","format":"Movie","where":"Disney+","url":"","releaseDate":"May 21, 1980"},{"id":"core-72","kind":"core","step":72,"title":"Return of the Jedi","originalTitle":"Episode VI: Return of the Jedi","service":"Disney+","connection":"Luke must decide whether Vader can change while the Alliance attacks the Emperor’s new battle station.","period":"Episode VI","storyType":"Canon","continuity":"Canon","runtime":"","era":"Galactic Civil War","format":"Movie","where":"Disney+","url":"","releaseDate":"May 25, 1983"},{"id":"core-73","kind":"core","step":73,"title":"The Mandalorian, season 1","originalTitle":"The Mandalorian Season 1","service":"Disney+","connection":"Five years after Endor, the New Republic governs much of the galaxy. A bounty hunter named Din Djarin takes a job from an Imperial holdout.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Season","where":"Disney+","url":"","releaseDate":"November 12–December 27, 2019"},{"id":"core-74","kind":"core","step":74,"title":"The Mandalorian, season 2","originalTitle":"The Mandalorian Season 2","service":"Disney+","connection":"Din seeks a Jedi for Grogu. His search reconnects the story to Bo-Katan, Ahsoka and the struggle for Mandalore.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Season","where":"Disney+","url":"","releaseDate":"October 30–December 18, 2020"},{"id":"core-75","kind":"core","step":75,"title":"The Book of Boba Fett","originalTitle":"The Book of Boba Fett","service":"Disney+","connection":"Chapters 5–7 explain why Din has a different ship and why Grogu is with him again. Start at chapter 5 if you only want their story.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Series","where":"Disney+","url":"","releaseDate":"December 29, 2021–February 9, 2022"},{"id":"core-76","kind":"core","step":76,"title":"The Mandalorian, season 3","originalTitle":"The Mandalorian Season 3","service":"Disney+","connection":"Din and Grogu rejoin the Mandalorians. Scattered Imperial leaders are coordinating behind the scenes.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Season","where":"Disney+","url":"","releaseDate":"March 1–April 19, 2023"},{"id":"core-77","kind":"core","step":77,"title":"Ahsoka, season 1","originalTitle":"Ahsoka Season 1","service":"Disney+","connection":"In Rebels, Ezra Bridger saved his world by taking Grand Admiral Thrawn into exile with him. Finding Ezra could bring Thrawn back too.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Season","where":"Disney+","url":"","releaseDate":"August 22–October 3, 2023"},{"id":"core-78","kind":"core","step":78,"title":"The Mandalorian and Grogu","originalTitle":"The Mandalorian and Grogu","service":"Disney+","connection":"Return to Din and Grogu. The New Republic needs help tracking Imperial warlords beyond its reach.","period":"New Republic","storyType":"Canon","continuity":"Canon","runtime":"","era":"New Republic","format":"Movie","where":"Disney+","url":"","releaseDate":"Theaters May 22, 2026; Disney+ Sept. 2, 2026"},{"id":"core-79","kind":"core","step":79,"title":"The Force Awakens","originalTitle":"Episode VII: The Force Awakens","service":"Disney+","connection":"Years pass. Imperial survivors rebuild in the Unknown Regions as the First Order. Leia forms the Resistance, and Luke has vanished.","period":"Episode VII","storyType":"Canon","continuity":"Canon","runtime":"","era":"Rise of the First Order","format":"Movie","where":"Disney+","url":"","releaseDate":"December 18, 2015"},{"id":"core-80","kind":"core","step":80,"title":"The Last Jedi","originalTitle":"Episode VIII: The Last Jedi","service":"Disney+","connection":"The Resistance is on the run. Rey wants to know why Luke walked away and whether he will help.","period":"Episode VIII","storyType":"Canon","continuity":"Canon","runtime":"","era":"Rise of the First Order","format":"Movie","where":"Disney+","url":"","releaseDate":"December 15, 2017"},{"id":"core-81","kind":"core","step":81,"title":"The Rise of Skywalker","originalTitle":"Episode IX: The Rise of Skywalker","service":"Disney+","connection":"The First Order controls much of the galaxy. A separate Sith operation on Exegol explains the new threat behind it.","period":"Episode IX","storyType":"Canon","continuity":"Canon","runtime":"","era":"Rise of the First Order","format":"Movie","where":"Disney+","url":"","releaseDate":"December 20, 2019"}],"extras":[{"id":"opt-yja-series","kind":"optional","category":"kids","afterStep":23,"title":"Young Jedi Adventures (Series)","service":"Disney+","era":"High Republic","period":"High Republic (kids side story)","storyType":"Canon • Kids","continuity":"Canon (all-ages side story)","runtime":"","format":"Animated series","where":"Disney+","url":"","connection":"Set during the peaceful High Republic era before The Acolyte, following younglings learning teamwork and Force basics. Optional, family-friendly detour that stands apart from the main saga plot."},{"id":"opt-visions-112","kind":"optional","category":"visions","afterStep":18,"title":"Star Wars: Visions — Journey to the Dark Head","service":"Disney+","era":"Old Republic","period":"Alternate Continuity • Old Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Old Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-113","kind":"optional","category":"visions","afterStep":18,"title":"Star Wars: Visions — The Elder","service":"Disney+","era":"Old Republic","period":"Alternate Continuity • Old Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Old Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-yja-shorts","kind":"optional","category":"kids","afterStep":23,"title":"Young Jedi Adventures Shorts","service":"Disney+","era":"High Republic","period":"High Republic (kids shorts)","storyType":"Canon • Kids","continuity":"Canon (all-ages shorts)","runtime":"","format":"Shorts","where":"Disney+","url":"","connection":"Bite-sized High Republic adventures introducing the same younglings from Young Jedi Adventures. Skip or enjoy anytime alongside the High Republic era."},{"id":"opt-visions-162","kind":"optional","category":"visions","afterStep":24,"title":"Star Wars: Visions — Aau's Song","service":"Disney+","era":"High Republic","period":"Alternate Continuity • High Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the High Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-163","kind":"optional","category":"visions","afterStep":24,"title":"Star Wars: Visions — The Bird of Paradise","service":"Disney+","era":"High Republic","period":"Alternate Continuity • High Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the High Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-219","kind":"optional","category":"visions","afterStep":58,"title":"Star Wars: Visions — Akakiri","service":"Disney+","era":"Fall of the Jedi","period":"Alternate Continuity • Fall of the Jedi","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Fall of the Jedi era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-278","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — Sith","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-279","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Village Bride","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-280","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Lost Ones","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-299","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — Tatooine Rhapsody","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-300","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — Screecher's Reach","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-301","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — In the Stars","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-302","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — T0-B1","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-303","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Spy Dancer","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-304","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Bandits of Golak","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-305","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — Lop & Ochō","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-306","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Pit","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-314","kind":"optional","category":"visions","afterStep":66,"title":"Star Wars: Visions — The Smuggler","service":"Disney+","era":"Reign of the Empire","period":"Alternate Continuity • Reign of the Empire","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Reign of the Empire era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-parody-335","kind":"optional","category":"parody","afterStep":70,"title":"It's Always Sunny on Tatooine","service":"YouTube","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"03:07","format":"Fan parody short","where":"YouTube — Sneaky Zebra","url":"https://www.youtube.com/watch?v=XT10KRovb2U","connection":"A comedy set on Tatooine. Try it around A New Hope for the setting. Its events are outside the main continuity.","parodyType":"In-universe comedy"},{"id":"opt-visions-395","kind":"optional","category":"visions","afterStep":71,"title":"Star Wars: Visions — The Song of Four Wings","service":"Disney+","era":"Galactic Civil War","period":"Alternate Continuity • Galactic Civil War","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Galactic Civil War era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-400","kind":"optional","category":"visions","afterStep":71,"title":"Star Wars: Visions — BLACK","service":"Disney+","era":"Galactic Civil War","period":"Alternate Continuity • Galactic Civil War","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Galactic Civil War era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-427","kind":"optional","category":"visions","afterStep":77,"title":"Star Wars: Visions — The Duel","service":"Disney+","era":"New Republic","period":"Alternate Continuity • New Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the New Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-428","kind":"optional","category":"visions","afterStep":77,"title":"Star Wars: Visions — The Duel: Payback","service":"Disney+","era":"New Republic","period":"Alternate Continuity • New Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the New Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-429","kind":"optional","category":"visions","afterStep":77,"title":"Star Wars: Visions — The Bounty Hunters","service":"Disney+","era":"New Republic","period":"Alternate Continuity • New Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the New Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-440","kind":"optional","category":"visions","afterStep":77,"title":"Star Wars: Visions — I Am Your Mother","service":"Disney+","era":"New Republic","period":"Alternate Continuity • New Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the New Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-444","kind":"optional","category":"visions","afterStep":77,"title":"Star Wars: Visions — Yuko's Treasure","service":"Disney+","era":"New Republic","period":"Alternate Continuity • New Republic","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the New Republic era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-504","kind":"optional","category":"visions","afterStep":81,"title":"Star Wars: Visions — The Twins","service":"Disney+","era":"Post-Sequel / Far Future","period":"Alternate Continuity • Legacy and Far Future","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Legacy and Far Future era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-505","kind":"optional","category":"visions","afterStep":81,"title":"Star Wars: Visions — The Ninth Jedi","service":"Disney+","era":"Post-Sequel / Far Future","period":"Alternate Continuity • Legacy and Far Future","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Legacy and Far Future era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-506","kind":"optional","category":"visions","afterStep":81,"title":"Star Wars: Visions — The Ninth Jedi: Child of Hope","service":"Disney+","era":"Post-Sequel / Far Future","period":"Alternate Continuity • Legacy and Far Future","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"Animated short","where":"Disney+","url":"https://www.disneyplus.com/browse/entity-2bd9a5cd-ab23-40ec-b211-4c87f2e94528","connection":"An independent Star Wars: Visions anthology story visually themed around the Legacy and Far Future era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-visions-507","kind":"optional","category":"visions","afterStep":81,"title":"Star Wars: Visions Presents – The Ninth Jedi","service":"Disney+","era":"Post-Sequel / Far Future","period":"Alternate Continuity • Legacy and Far Future","storyType":"Visions • Alternate Continuity","continuity":"Visions / non-canon","runtime":"","format":"8-episode series","where":"Disney+","url":"","connection":"An independent Star Wars: Visions anthology story visually themed around the Legacy and Far Future era. Watch purely for the animation and fresh ideas—it does not connect to official canon continuity."},{"id":"opt-parody-520","kind":"optional","category":"parody","afterStep":70,"title":"Robot Chicken: Star Wars","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Special","where":"Hulu","url":"https://www.hulu.com/series/robot-chicken-star-wars-f91fc72a-5abb-4b95-9d78-dcc0d5fc764a","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-521","kind":"optional","category":"parody","afterStep":71,"title":"Robot Chicken: Star Wars Episode II","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Special","where":"Hulu","url":"https://www.hulu.com/series/robot-chicken-star-wars-f91fc72a-5abb-4b95-9d78-dcc0d5fc764a","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-522","kind":"optional","category":"parody","afterStep":72,"title":"Robot Chicken: Star Wars Episode III","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Special","where":"Hulu","url":"https://www.hulu.com/series/robot-chicken-star-wars-f91fc72a-5abb-4b95-9d78-dcc0d5fc764a","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-523","kind":"optional","category":"parody","afterStep":70,"title":"Family Guy: Blue Harvest","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Episode","where":"Hulu","url":"https://www.hulu.com/guides/family-guy-star-wars-episodes","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-524","kind":"optional","category":"parody","afterStep":71,"title":"Something, Something, Something, Dark Side","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Special","where":"Hulu","url":"https://www.hulu.com/guides/family-guy-star-wars-episodes","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-525","kind":"optional","category":"parody","afterStep":72,"title":"It's a Trap!","service":"Hulu","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Parody / non-canon","runtime":"","format":"Special","where":"Hulu","url":"https://www.hulu.com/guides/family-guy-star-wars-episodes","connection":"A comedy spoof of the original trilogy film. Watch it after the corresponding movie.","parodyType":"Movie parody"},{"id":"opt-parody-526","kind":"optional","category":"parody","afterStep":58,"title":"Pawn Star Wars - General Grievous Tries to Pawn His Lightsaber Collection! | Full Skit","service":"YouTube","era":"Fall of the Jedi","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"","format":"AI parody","where":"YouTube","url":"https://www.youtube.com/watch?v=pKEMwF886oM","connection":"A standalone comedy sketch. The suggested point is a loose reference for the jokes.","parodyType":"Comedy sketch"},{"id":"opt-parody-527","kind":"optional","category":"parody","afterStep":58,"title":"'Tis But a Scratch! - Anakin vs. Obi-Wan","service":"YouTube","era":"Fall of the Jedi","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"","format":"AI parody","where":"YouTube","url":"https://www.youtube.com/watch?v=ocOYMccwxlI","connection":"A standalone comedy sketch. The suggested point is a loose reference for the jokes.","parodyType":"Comedy sketch"},{"id":"opt-parody-529","kind":"optional","category":"parody","afterStep":71,"title":"Boba Fett tries to Pawn Han Solo in Carbonite! | Pawn Star Wars - Star Wars AI","service":"YouTube","era":"Galactic Civil War","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"","format":"AI parody","where":"YouTube","url":"https://www.youtube.com/watch?v=UtmsagNW6Q0","connection":"A standalone comedy sketch. The suggested point is a loose reference for the jokes.","parodyType":"Comedy sketch"},{"id":"opt-parody-539","kind":"optional","category":"parody","afterStep":30,"title":"Attack of the Clones but the Jedi Are Actually Smart","service":"YouTube","era":"Fall of the Jedi","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"","format":"AI parody","where":"YouTube","url":"https://www.youtube.com/watch?v=O7_SFJdg45Q","connection":"An alternate comedy version of the film. Watch the original first to catch the jokes.","parodyType":"Alternate retelling"},{"id":"opt-parody-546","kind":"optional","category":"parody","afterStep":59,"title":"Revenge of the Sith But the Jedi Are Smart","service":"YouTube","era":"Fall of the Jedi","period":"Parody • Outside Continuity","storyType":"Parody","continuity":"Fan-made / parody","runtime":"","format":"AI parody","where":"YouTube","url":"https://www.youtube.com/watch?v=9NB1SCE7B_o","connection":"An alternate comedy version of the film. Watch the original first to catch the jokes.","parodyType":"Alternate retelling"},{"id":"opt-broomfx-twins","kind":"optional","category":"fanfilm","afterStep":18,"title":"Star Wars Anime: Darth Malgus vs The Twins (Fan Film)","service":"YouTube","era":"Old Republic","period":"Old Republic (optional fan film)","storyType":"Optional Fan Film","continuity":"Fan-made / alternate (BroomFX)","runtime":"05:04","format":"AI-animated anime fan film","where":"YouTube — BroomFX","url":"https://www.youtube.com/watch?v=AF5wskNuffI","connection":"An optional anime-style duel from the Old Republic era featuring Darth Malgus storming a tower for a relic against twin defenders. Japanese dialogue with English subtitles; non-canon bonus action."},{"id":"opt-broomfx-satele","kind":"optional","category":"fanfilm","afterStep":18,"title":"Star Wars Anime: Darth Malgus vs Satele Shan (Fan Film)","service":"YouTube","era":"Old Republic","period":"Old Republic (optional fan film)","storyType":"Optional Fan Film","continuity":"Fan-made / alternate (BroomFX)","runtime":"06:22","format":"AI-animated anime fan film","where":"YouTube — BroomFX","url":"https://www.youtube.com/watch?v=xn7NC_3Yoag","connection":"Set as an optional Old Republic rematch: Satele Shan crosses a frozen world to face Darth Malgus after the events surrounding the Eternal Throne era. Japanese dialogue with English subtitles; non-canon fan film."}],"guide":[{"step":1,"question":"Why were they on Tython?","answer":"The Tho Yor gather people who can feel the Force. Tython is the planet. Its two moons are Ashla and Bogan. The Je’daii teach balance at nine temples.","reference":"The Force Wars"},{"step":3,"question":"What survives the Rakata?","answer":"Their empire collapses, but the Star Forge survives. The Jedi emerge from a separate struggle on Tython over how to use the Force.","reference":"Jedi Civil War"},{"step":5,"question":"Why the huge jump?","answer":"Worlds form the Republic around 25,053 BBY. About 18,000 years pass before the Jedi civil war called the Hundred-Year Darkness.","reference":"Galactic timeline"},{"step":7,"question":"Wasn’t Sith a species?","answer":"Yes. Exiled Dark Jedi conquer the Sith of Korriban. Their rulers take the name and pass down a tradition that members of other species can join.","reference":"Sith origins"},{"step":9,"question":"Who is Tenebrae?","answer":"Tenebrae takes the name Vitiate. When the old Sith Empire falls, he gathers survivors and rebuilds in secret. The galaxy can fight other Sith while his empire stays hidden.","reference":"Sith Empire"},{"step":11,"question":"Did Exar Kun replace Vitiate?","answer":"No. Exar Kun fights his own war. Decades later, the Council holds back as Mandalorians invade. Two Jedi friends, Revan and Malak, decide that waiting will cost too many lives.","reference":"Exar Kun"},{"step":13,"question":"Why did Malak betray Revan?","answer":"After meeting Vitiate, the two friends become Sith. Malak wants to rule alone and fires on Revan’s ship. The Jedi save Revan, who returns to the light, defeats Malak and destroys the Star Forge.","reference":"Jedi Civil War"},{"step":15,"question":"Who drained a planet?","answer":"The masked Sith who consumes life on Katarr is Darth Nihilus. The Jedi Exile, Meetra Surik, and her allies defeat him at Telos. Vitiate is a different Sith who drains Nathema and later Ziost.","reference":"Nihilus"},{"step":16,"question":"How is Revan still around?","answer":"The story doubles back to Revan’s search for Vitiate. The Emperor keeps him prisoner for roughly 300 years. That captivity connects two different wars.","reference":"Game story"},{"step":17,"question":"Why does he have three names?","answer":"Tenebrae is his birth name. He rules the Sith as Vitiate and Zakuul as Valkorion. His body dies, but he tries to possess the Outlander, who resists him.","reference":"Official recap"},{"step":18,"question":"What ends the Emperor’s story?","answer":"The Outlander, now called the Commander, joins forces with Satele Shan and allies in Echoes of Oblivion. Together they destroy the last remnant of Tenebrae, also known as Vitiate and Valkorion.","reference":"Final chapter"},{"step":19,"question":"How did we get to Darth Ruin?","answer":"Roughly 1,600 years pass. No direct line of succession connects the two. A different Jedi, Phanius, breaks away and unites scattered Sith factions as Darth Ruin.","reference":"Darth Ruin"},{"step":20,"question":"Why is Bane next?","answer":"Ruin starts the New Sith Wars. The wars last nearly a thousand years. Bane lives near the end, when Sith infighting has become a threat to their survival.","reference":"Darth Bane"},{"step":24,"question":"Where does canon begin here?","answer":"The opening uses Legends and fan adaptations. The Acolyte starts the screen canon portion. The Plagueis video is a labeled fan retelling. Plagueis did train Sidious.","reference":"Darth Plagueis"},{"step":31,"question":"Why these Clone Wars episodes?","answer":"The selected episodes follow Maul’s rise on Mandalore, Ahsoka’s break with the Jedi and the clones’ discovery of the chips. The gaps skip side stories. You can find them in More stories.","reference":"Episode order"},{"step":57,"question":"Why switch to Episode III?","answer":"The Siege of Mandalore overlaps the film. After The Phantom Apprentice, follow Anakin on Coruscant. Then return to Ahsoka and Rex in Shattered.","reference":"Shattered"},{"step":67,"question":"Why watch Rebels before Andor?","answer":"They overlap. Watching Rebels first lets the last scene of Andor lead into Rogue One and then directly into A New Hope.","reference":"Andor finale"},{"step":75,"question":"Did I miss a Mandalorian season?","answer":"Din and Grogu’s story continues in The Book of Boba Fett. Its last three chapters explain the changes before season 3.","reference":"Grogu"},{"step":79,"question":"Where did the First Order come from?","answer":"Imperial holdouts flee to the Unknown Regions and rebuild. The New Republic underestimates them. Leia organizes the Resistance to oppose them.","reference":"First Order"},{"step":81,"question":"What does Exegol have to do with it?","answer":"After Episode IX, the linked article fills in Palpatine’s contingency plan and explains how the Sith Eternal’s experiments connect to his return.","reference":"After Episode IX"}]};
+
+    const STORAGE_KEY = 'starwars_marathon_watched_v1';
+    const FILTERS_KEY = 'starwars_marathon_filters_v1';
+
+    const ERA_ORDER = [
+      'Old Republic',
+      'High Republic',
+      'Fall of the Jedi',
+      'Reign of the Empire',
+      'Galactic Civil War',
+      'New Republic',
+      'Rise of the First Order',
+      'Post-Sequel / Far Future'
+    ];
+
+    const ERA_SUBTITLES = {
+      'Old Republic': 'Legends & fan retellings open the saga, plus optional BroomFX fan films and Visions shorts.',
+      'High Republic': 'Screen canon begins here with The Acolyte, alongside optional Young Jedi Adventures and Visions.',
+      'Fall of the Jedi': 'The prequels and key Clone Wars arcs explaining how the Republic became the Empire.',
+      'Reign of the Empire': 'Order 66 fallout through Rebels, Andor, Rogue One, and A New Hope.',
+      'Galactic Civil War': 'The original trilogy climax—plus optional classic parodies and Visions shorts.',
+      'New Republic': 'The Mandalorian, Ahsoka, and the rebuilding galaxy after Return of the Jedi.',
+      'Rise of the First Order': 'The sequel trilogy concluding the Skywalker saga.',
+      'Post-Sequel / Far Future': 'Optional Visions anthology stories set far beyond the main films.'
+    };
+
+    const state = {
+      watched: {},
+      era: 'All',
+      search: '',
+      hideWatched: false,
+      showFanFilms: true,
+      showKids: true,
+      showVisions: true,
+      showParodies: true
+    };
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function initState() {
+      state.watched = safeLoad(STORAGE_KEY, {});
+      const f = safeLoad(FILTERS_KEY, null);
+      if (f) {
+        state.hideWatched = Boolean(f.hideWatched);
+        if (typeof f.showFanFilms === 'boolean') state.showFanFilms = f.showFanFilms;
+        if (typeof f.showKids === 'boolean') state.showKids = f.showKids;
+        if (typeof f.showVisions === 'boolean') state.showVisions = f.showVisions;
+        if (typeof f.showParodies === 'boolean') state.showParodies = f.showParodies;
+      }
+    }
+
+    function saveFilters() {
+      safeSave(FILTERS_KEY, {
+        hideWatched: state.hideWatched,
+        showFanFilms: state.showFanFilms,
+        showKids: state.showKids,
+        showVisions: state.showVisions,
+        showParodies: state.showParodies
+      });
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isCategoryEnabled(item) {
+      if (item.kind === 'core') return true;
+      if (item.category === 'fanfilm') return state.showFanFilms;
+      if (item.category === 'kids') return state.showKids;
+      if (item.category === 'visions') return state.showVisions;
+      if (item.category === 'parody') return state.showParodies;
+      return true;
+    }
+
+    function buildOrderedTimeline() {
+      const out = [];
+      const extrasByAfter = {};
+      for (const ex of MARATHON_DATA.extras) {
+        const k = ex.afterStep || 81;
+        if (!extrasByAfter[k]) extrasByAfter[k] = [];
+        extrasByAfter[k].push(ex);
+      }
+      for (const step of MARATHON_DATA.core) {
+        if (step.step === 24 && extrasByAfter[23]) {
+          out.push(...extrasByAfter[23]);
+          delete extrasByAfter[23];
+        }
+        out.push(step);
+        if (extrasByAfter[step.step]) {
+          out.push(...extrasByAfter[step.step]);
+          delete extrasByAfter[step.step];
+        }
+      }
+      for (const rem of Object.values(extrasByAfter)) {
+        out.push(...rem);
+      }
+      return out;
+    }
+
+    function badgeHTML(item) {
+      if (item.kind === 'core') {
+        const st = item.storyType || '';
+        if (st.toLowerCase().includes('canon')) {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">Canon</span>';
+        }
+        if (st.toLowerCase().includes('legends')) {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">Legends</span>';
+        }
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/30">Fan Retelling</span>';
+      }
+      if (item.category === 'fanfilm') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">Optional Fan Film</span>';
+      }
+      if (item.category === 'kids') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-400/35">Canon &bull; Kids (Optional)</span>';
+      }
+      if (item.category === 'visions') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/35">Alternate Continuity &bull; Visions</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35">Parody &bull; Outside Continuity</span>';
+    }
+
+    function watchButtonHTML(item, prominent) {
+      const cls = prominent
+        ? 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f5c542] hover:bg-[#fde68a] text-slate-950 font-bold text-sm px-4 py-2.5 transition whitespace-nowrap'
+        : 'inline-flex items-center justify-center gap-1 rounded-lg bg-[#f5c542]/15 hover:bg-[#f5c542] text-[#fde68a] hover:text-slate-950 border border-[#f5c542]/40 font-semibold text-xs px-3 py-1.5 transition whitespace-nowrap';
+      if (item.url) {
+        const label = item.service && item.service !== 'Open' ? `Watch on ${esc(item.service)}` : 'Watch';
+        return `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="${cls}">${label} <span aria-hidden="true">&#8599;</span></a>`;
+      }
+      const svcLabel = esc(item.service || item.where || 'Disney+');
+      return `<span class="inline-flex items-center justify-center rounded-lg bg-slate-800/90 text-slate-300 border border-slate-700 text-xs font-medium px-3 py-1.5 whitespace-nowrap" title="No direct link listed in tracker — open in ${svcLabel}">${svcLabel} (open in app)</span>`;
+    }
+
+    function renderUpNext() {
+      const coreTotal = MARATHON_DATA.core.length;
+      const coreDone = MARATHON_DATA.core.filter(c => Boolean(state.watched[c.id])).length;
+      const extrasDone = MARATHON_DATA.extras.filter(e => Boolean(state.watched[e.id])).length;
+      const pct = coreTotal ? Math.round((coreDone / coreTotal) * 100) : 0;
+
+      document.getElementById('progress-label').textContent = `${coreDone} of ${coreTotal} core steps watched`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('extras-progress-label').textContent = extrasDone > 0 ? `+ ${extrasDone} optional watched` : '';
+
+      const next = MARATHON_DATA.core.find(c => !state.watched[c.id]);
+      const titleEl = document.getElementById('next-title');
+      const metaEl = document.getElementById('next-meta');
+      const connEl = document.getElementById('next-connection');
+      const actEl = document.getElementById('next-actions');
+
+      if (!next) {
+        metaEl.textContent = 'All 81 core steps complete';
+        titleEl.textContent = 'Marathon Complete — May the Force Be With You!';
+        connEl.textContent = 'You finished the entire chronological core list. Explore the optional Visions, BroomFX fan films, Young Jedi Adventures, and parodies below, or reset to start fresh.';
+        actEl.innerHTML = `<button type="button" id="next-scroll-btn" class="rounded-xl bg-[#f5c542] hover:bg-[#fde68a] text-slate-950 font-bold text-sm px-4 py-2.5 transition">Browse list</button>`;
+        document.getElementById('next-scroll-btn').addEventListener('click', () => {
+          document.getElementById('viewing-list').scrollIntoView({ behavior: 'smooth' });
+        });
+        return;
+      }
+
+      const bits = [`Step ${next.step} of ${coreTotal}`, next.era];
+      if (next.period) bits.push(next.period);
+      if (next.runtime) bits.push(next.runtime);
+      metaEl.textContent = bits.join(' · ');
+      titleEl.textContent = next.title;
+      connEl.textContent = next.connection;
+
+      actEl.innerHTML = `
+        ${watchButtonHTML(next, true)}
+        <button type="button" id="next-mark-btn" class="inline-flex items-center justify-center rounded-xl border border-slate-600 hover:border-[#f5c542] bg-slate-900/70 text-slate-100 text-xs sm:text-sm font-semibold px-4 py-2 transition whitespace-nowrap">
+          &#10003; Mark watched
+        </button>
+      `;
+      document.getElementById('next-mark-btn').addEventListener('click', () => {
+        state.watched[next.id] = true;
+        safeSave(STORAGE_KEY, state.watched);
+        showToast(`Marked step ${next.step} watched`);
+        renderAll();
+      });
+    }
+
+    function renderEraPills() {
+      const container = document.getElementById('era-pills');
+      const allEras = ['All', ...ERA_ORDER];
+      container.innerHTML = allEras.map(era => {
+        const active = state.era === era ? 'active' : '';
+        return `<button type="button" data-era="${esc(era)}" class="era-pill ${active} rounded-full border border-slate-700/80 bg-[#0e1320]/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-amber-400/60">${esc(era)}</button>`;
+      }).join('');
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.era = btn.dataset.era;
+          renderAll();
+        });
+      });
+    }
+
+    function renderToggles() {
+      const map = [
+        ['toggle-hide-watched', state.hideWatched],
+        ['toggle-fanfilms', state.showFanFilms],
+        ['toggle-kids', state.showKids],
+        ['toggle-visions', state.showVisions],
+        ['toggle-parodies', state.showParodies]
+      ];
+      for (const [id, val] of map) {
+        document.getElementById(id).setAttribute('aria-pressed', String(val));
+      }
+    }
+
+    function matchesFilters(item) {
+      if (!isCategoryEnabled(item)) return false;
+      if (state.era !== 'All' && item.era !== state.era) return false;
+      if (state.hideWatched && state.watched[item.id]) return false;
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        const hay = `${item.title} ${item.connection} ${item.era} ${item.period || ''} ${item.storyType || ''} ${item.where || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderList() {
+      const timeline = buildOrderedTimeline();
+      const filtered = timeline.filter(matchesFilters);
+
+      const coreShown = filtered.filter(i => i.kind === 'core').length;
+      const optShown = filtered.filter(i => i.kind === 'optional').length;
+      document.getElementById('list-summary').textContent =
+        `Showing ${filtered.length} entries (${coreShown} core · ${optShown} optional)`;
+
+      const listEl = document.getElementById('viewing-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="card rounded-2xl p-8 text-center">
+            <p class="text-slate-300 text-sm">No entries match your current filter.</p>
+            <button type="button" id="clear-filters-btn" class="mt-3 rounded-xl bg-amber-400/15 border border-amber-400/40 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-400/25 transition">Clear filters</button>
+          </div>
+        `;
+        document.getElementById('clear-filters-btn').addEventListener('click', () => {
+          state.era = 'All';
+          state.search = '';
+          state.hideWatched = false;
+          document.getElementById('search-input').value = '';
+          saveFilters();
+          renderAll();
+        });
+        return;
+      }
+
+      const groups = new Map();
+      for (const era of ERA_ORDER) groups.set(era, []);
+      groups.set('Parodies', []);
+      for (const item of filtered) {
+        const k = item.category === 'parody' ? 'Parodies' : (groups.has(item.era) ? item.era : 'Post-Sequel / Far Future');
+        groups.get(k).push(item);
+      }
+
+      const parts = [];
+      for (const [era, items] of groups.entries()) {
+        if (items.length === 0) continue;
+        const eraCore = items.filter(i => i.kind === 'core');
+        const eraCoreDone = eraCore.filter(i => state.watched[i.id]).length;
+        const counterText = eraCore.length > 0 ? `${eraCoreDone}/${eraCore.length} core` : `${items.length} optional`;
+        const cardsHTML = items.map(item => {
+          const checked = Boolean(state.watched[item.id]);
+          const stepBadge = item.kind === 'core'
+            ? `<span class="text-xs font-bold text-[#f5c542] tabular-nums w-7 shrink-0 text-right">${item.step}</span>`
+            : `<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 w-7 shrink-0 text-right">Opt</span>`;
+          const metaLine = [item.period, item.runtime, item.where].filter(Boolean).map(esc).join(' &middot; ');
+          return `
+            <article id="entry-${esc(item.id)}" class="card rounded-xl p-4 ${checked ? 'is-watched' : ''} ${item.kind === 'optional' ? 'is-optional' : ''}">
+              <div class="flex items-start gap-3">
+                ${stepBadge}
+                <button type="button" class="check-btn mt-0.5" role="checkbox" aria-checked="${checked}" aria-label="Mark ${esc(item.title)} as watched" data-id="${esc(item.id)}">
+                  ${checked ? '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3.2 8.4l3 3 6.6-6.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    ${badgeHTML(item)}
+                    ${metaLine ? `<span class="text-[11px] text-slate-400">${metaLine}</span>` : ''}
+                  </div>
+                  <h3 class="entry-title text-base font-semibold text-white leading-snug">${esc(item.title)}</h3>
+                  <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">${esc(item.connection)}</p>
+                  ${item.category === 'parody' ? (() => {
+                    const anchor = MARATHON_DATA.core.find(c => c.step === item.afterStep);
+                    return '<p class="mt-2 text-xs text-amber-200">' + esc(item.parodyType || 'Comedy') + (anchor ? ' · Suggested after ' + esc(anchor.title) : '') + '</p>';
+                  })() : ''}
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                    ${watchButtonHTML(item, false)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        parts.push(`
+          <section id="${era === 'Parodies' ? 'parodies' : 'era-' + esc(era.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">
+            <div class="flex items-baseline justify-between gap-2 mb-2 px-1 border-b border-amber-400/20 pb-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#f5c542]">${esc(era)}</h2>
+                <p class="text-xs text-slate-400">${esc(era === 'Parodies' ? 'Optional comedy breaks. Suggested points are thematic or follow the original film.' : (ERA_SUBTITLES[era] || ''))}</p>
+              </div>
+              <span class="text-xs font-semibold text-slate-300 shrink-0">${esc(counterText)}</span>
+            </div>
+            <div class="space-y-2.5">${cardsHTML}</div>
+          </section>
+        `);
+      }
+
+      listEl.innerHTML = parts.join('');
+      document.getElementById('parodies-link').hidden = !document.getElementById('parodies');
+      listEl.querySelectorAll('.check-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          if (state.watched[id]) {
+            delete state.watched[id];
+          } else {
+            state.watched[id] = true;
+          }
+          safeSave(STORAGE_KEY, state.watched);
+          renderAll();
+        });
+      });
+    }
+
+    function renderGuide() {
+      const body = document.getElementById('guide-body');
+      body.innerHTML = MARATHON_DATA.guide.map(g => `
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-sm font-semibold text-amber-200">${esc(g.question)}</h3>
+            <button type="button" data-jump-step="${esc(g.step)}" class="shrink-0 rounded-full bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/35 px-2.5 py-0.5 text-[11px] font-bold transition">
+              Step ${esc(g.step)}
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${esc(g.answer)}</p>
+        </div>
+      `).join('');
+      body.querySelectorAll('[data-jump-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const stepNum = btn.dataset.jumpStep;
+          document.getElementById('guide-modal').classList.add('hidden');
+          document.getElementById('guide-modal').classList.remove('flex');
+          state.era = 'All';
+          state.hideWatched = false;
+          state.search = '';
+          document.getElementById('search-input').value = '';
+          renderAll();
+          const target = document.getElementById(`entry-core-${stepNum}`);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.add('gold-glow');
+            setTimeout(() => target.classList.remove('gold-glow'), 1800);
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderUpNext();
+      renderToggles();
+      renderEraPills();
+      renderList();
+    }
+
+    function bindEvents() {
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value.trim();
+        renderList();
+      });
+
+      const toggleBindings = [
+        ['toggle-hide-watched', 'hideWatched'],
+        ['toggle-fanfilms', 'showFanFilms'],
+        ['toggle-kids', 'showKids'],
+        ['toggle-visions', 'showVisions'],
+        ['toggle-parodies', 'showParodies']
+      ];
+      for (const [id, key] of toggleBindings) {
+        document.getElementById(id).addEventListener('click', () => {
+          state[key] = !state[key];
+          saveFilters();
+          renderAll();
+        });
+      }
+
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('guide-btn').addEventListener('click', () => {
+        renderGuide();
+        guideModal.classList.remove('hidden');
+        guideModal.classList.add('flex');
+      });
+      document.getElementById('guide-close').addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+        guideModal.classList.remove('flex');
+      });
+      guideModal.addEventListener('click', e => {
+        if (e.target === guideModal) {
+          guideModal.classList.add('hidden');
+          guideModal.classList.remove('flex');
+        }
+      });
+
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('reset-cancel').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('reset-confirm').addEventListener('click', () => {
+        state.watched = {};
+        safeSave(STORAGE_KEY, state.watched);
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('Progress reset');
+        renderAll();
+      });
+    }
+
+    initState();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
